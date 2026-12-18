@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RepairFlow - Consulta tu equipo</title>
+    <link rel="icon" type="image/jpeg" href="logo-digitalprocesses.jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; }
+        body {
+            min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 24px 16px; color: #0f172a;
+            background: radial-gradient(circle at 0% 0%, #eaf3fb 0%, #f4f7fb 45%, #eef2f7 100%);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== Recuadro principal (mismo formato que el inicio de sesión) ===== */
+        .cli-shell {
+            width: 100%; max-width: 560px;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .18);
+        }
+
+        /* ===== Panel izquierdo ===== */
+        .cli-marca {
+            padding: 40px 34px 30px; display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: #f8fafc; border-right: 1px solid #eef2f6;
+        }
+        .cli-marca-centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+        .cli-logo { display: block; height: 72px; width: auto; border-radius: 12px; }
+        .cli-lema { margin: 0; font-size: .84rem; color: #94a3b8; }
+        .cli-pasos-lite { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 16px; text-align: left; }
+        .cli-pasos-lite li { display: flex; align-items: center; gap: 12px; font-size: .84rem; color: #475569; }
+        .cli-pasos-lite b { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #eff6ff; color: #2563eb; font-size: .74rem; font-weight: 700; }
+        .cli-marca-pie { width: 100%; display: grid; gap: 4px; justify-items: center; font-size: .72rem; color: #94a3b8; }
+        .cli-marca-pie i { display: none; }
+        .cli-marca-pie a { color: #1d4ed8; font-weight: 600; text-decoration: none; }
+        .cli-marca-pie a:hover { text-decoration: underline; }
+
+        /* ===== Panel derecho ===== */
+        .cli-panel { padding: 40px 44px 22px; display: flex; flex-direction: column; min-width: 0; }
+        .cli-cabeza { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .cli-cabeza .cli-logo { height: 52px; margin-bottom: 22px; }
+        .cli-zona:not(:has(.cli-resultado.visible)) { display: none; }
+        .cli-guia { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; text-align: center; position: relative; }
+        .cli-guia::before { content: ''; position: absolute; top: 18px; left: 16.6%; right: 16.6%; height: 1px; background: #e2e8f0; }
+        .cli-guia li { display: flex; flex-direction: column; align-items: center; gap: 3px; position: relative; }
+        .cli-guia span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #eff6ff; color: #2563eb; font-size: .82rem; margin-bottom: 6px; box-shadow: 0 0 0 5px #fff; }
+        .cli-guia b { font-size: .8rem; font-weight: 600; color: #334155; }
+        .cli-guia small { font-size: .72rem; color: #94a3b8; }
+        .cli-panel:has(.cli-resultado.visible) .cli-guia { display: none; }
+        /* Preguntas frecuentes: discretas, debajo de los pasos */
+        .cli-panel > .cli-faq { margin-top: 30px; }
+        .cli-panel > .cli-faq .cli-tit-sec { font-size: .7rem; font-weight: 600; color: #94a3b8; letter-spacing: .04em; text-transform: uppercase; margin-bottom: 2px; }
+        .cli-panel > .cli-faq summary { padding: 7px 0; font-size: .76rem; font-weight: 500; color: #475569; }
+        .cli-panel > .cli-faq summary:hover { color: #1e293b; }
+        .cli-panel > .cli-faq summary::after { font-size: .66rem; color: #94a3b8; }
+        .cli-panel > .cli-faq details { border-bottom-color: #f1f5f9; }
+        .cli-panel > .cli-faq details[open] summary { color: #1e293b; }
+        .cli-panel > .cli-faq p { font-size: .74rem; color: #64748b; margin-bottom: 8px; }
+        .cli-panel:has(.cli-resultado.visible) > .cli-faq { display: none; }
+        .cli-contacto { color: #94a3b8; }
+        .cli-contacto a { color: #64748b; text-decoration: none; }
+        .cli-contacto a:hover { color: #1d4ed8; }
+        .cli-panel h1 { margin: 0 0 6px; font-size: 1.4rem; font-weight: 700; letter-spacing: -.01em; }
+        .cli-sub { margin: 0 0 20px; font-size: .84rem; color: #94a3b8; }
+        .cli-buscar { display: flex; gap: 8px; }
+        .cli-input { flex: 1; position: relative; }
+        .cli-input i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: .85rem; }
+        .cli-input input {
+            width: 100%; height: 44px; padding: 0 12px 0 34px; border: 1px solid #e2e8f0; border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace; font-size: .95rem; font-weight: 600; color: #0f172a; background: #fff; outline: none;
+            transition: border-color .15s, box-shadow .15s;
+        }
+        .cli-input input::placeholder { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; color: #94a3b8; }
+        .cli-input input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, .12); }
+        .cli-btn {
+            height: 44px; padding: 0 18px; border: 0; border-radius: 10px; color: #fff; cursor: pointer;
+            background: #2563eb;
+            font-family: inherit; font-size: .85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; transition: background .15s;
+        }
+        .cli-btn:hover { background: #1d4ed8; }
+        .cli-btn:disabled { opacity: .65; cursor: wait; }
+        .cli-ayuda { margin: 9px 0 0; font-size: .74rem; color: #94a3b8; }
+        .cli-ayuda i { color: #2563eb; margin-right: 4px; }
+        .cli-msg { display: none; margin-top: 12px; padding: 9px 12px; border-radius: 9px; font-size: .78rem; font-weight: 600; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .cli-msg.visible { display: block; }
+
+        .cli-sep { height: 1px; background: #f1f5f9; margin: 20px 0 16px; border: 0; }
+        .cli-zona { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-top: 32px; }
+        .cli-tit-sec { margin: 0 0 4px; font-size: .74rem; font-weight: 600; color: #94a3b8; display: flex; align-items: center; gap: 6px; }
+        .cli-tit-sec i { color: #2563eb; }
+
+        /* Resultado */
+        .cli-resultado { display: none; }
+        .cli-resultado.visible { display: flex; flex-direction: column; flex: 1; animation: cliEntrar .25s ease; }
+        .cli-zona:has(.cli-resultado.visible) .cli-faq { display: none; }
+        @keyframes cliEntrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+        .cli-res-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+        .cli-res-cab small { display: block; font-size: .7rem; color: #64748b; margin-bottom: 2px; }
+        .cli-folio { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 700; color: #1d4ed8; }
+        .cli-pie-res { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .cli-pie-res .cli-limpiar { margin-right: auto; }
+        .cli-en-vivo { display: inline-flex; align-items: center; gap: 6px; font-size: .7rem; color: #64748b; }
+        .cli-punto-vivo { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 0 0 rgba(56,189,248,.5); animation: cliPulso 2s infinite; }
+        @keyframes cliPulso { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,.45); } 70% { box-shadow: 0 0 0 7px rgba(56,189,248,0); } 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } }
+        .cli-actualizado { font-size: .7rem; font-weight: 600; color: #1d4ed8; background: #eff6ff; border-radius: 999px; padding: 2px 9px; }
+        .cli-resultado.cli-recien { animation: cliRecien 1.6s ease; }
+        @keyframes cliRecien { 0% { box-shadow: 0 0 0 3px rgba(59,130,246,.35); border-radius: 12px; } 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); } }
+        .cli-estado { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; font-size: .74rem; font-weight: 700; white-space: nowrap; }
+        .cli-estado.listo { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+        .cli-estado.alerta { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+        .cli-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 10px 12px; background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; margin-bottom: 16px; }
+        .cli-datos span { display: block; font-size: .7rem; color: #64748b; }
+        .cli-datos strong { display: block; font-size: .84rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .cli-pasos { list-style: none; margin: 0; padding: 0; display: grid; }
+        .cli-paso { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; position: relative; padding-bottom: 14px; }
+        .cli-paso:last-child { padding-bottom: 0; }
+        .cli-paso::before { content: ''; position: absolute; left: 12px; top: 26px; bottom: 0; width: 2px; background: #e2e8f0; }
+        .cli-paso:last-child::before { display: none; }
+        .cli-paso.hecho::before { background: #2563eb; }
+        .cli-punto { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .7rem; background: #fff; border: 2px solid #e2e8f0; color: #94a3b8; position: relative; z-index: 1; }
+        .cli-paso.hecho .cli-punto { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .cli-paso.actual .cli-punto { border-color: #2563eb; color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, .12); }
+        .cli-paso-txt strong { display: block; font-size: .84rem; font-weight: 700; color: #94a3b8; line-height: 26px; }
+        .cli-paso.hecho .cli-paso-txt strong, .cli-paso.actual .cli-paso-txt strong { color: #0f172a; }
+        .cli-paso-txt small { display: block; font-size: .74rem; color: #64748b; margin-top: -2px; }
+        .cli-paso.actual .cli-paso-txt small { color: #1d4ed8; font-weight: 600; }
+        .cli-limpiar { margin-top: auto; padding-top: 14px; align-self: flex-start; background: none; border: 0; color: #64748b; font-family: inherit; font-size: .76rem; font-weight: 600; cursor: pointer; }
+        .cli-limpiar:hover { color: #1d4ed8; }
+
+        /* Preguntas frecuentes */
+        .cli-faq details { border-bottom: 1px solid #f1f5f9; }
+        .cli-faq details:last-child { border-bottom: 0; }
+        .cli-faq summary { list-style: none; cursor: pointer; padding: 11px 0; font-size: .82rem; font-weight: 500; color: #334155; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .cli-faq summary::-webkit-details-marker { display: none; }
+        .cli-faq summary::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; color: #94a3b8; font-size: .8rem; transition: transform .15s; }
+        .cli-faq details[open] summary::after { transform: rotate(180deg); }
+        .cli-faq p { margin: 0 0 11px; font-size: .78rem; color: #64748b; line-height: 1.5; }
+
+        .cli-acceso { margin-top: 28px; padding-top: 14px; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .72rem; }
+        .cli-acceso a { color: #94a3b8; font-weight: 500; text-decoration: none; }
+        .cli-acceso a:hover { color: #1d4ed8; }
+        .cli-acceso a:hover { text-decoration: underline; }
+
+        .cli-firma { margin: 16px 0 0; text-align: center; font-size: .72rem; color: #94a3b8; }
+        .cli-firma strong { color: #64748b; }
+
+        /* Pantalla grande: avance en horizontal */
+        @media (min-width: 900px) {
+            .cli-pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .cli-paso { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 6px; padding-bottom: 0; }
+            .cli-paso::before { left: calc(50% + 13px); right: calc(-50% + 13px); top: 12px; bottom: auto; width: auto; height: 2px; }
+            .cli-paso-txt { padding: 0 10px; }
+            .cli-paso-txt strong { line-height: 1.25; font-size: .74rem; }
+            .cli-paso-txt small { margin-top: 2px; font-size: .68rem; }
+        }
+        @media (max-width: 899.98px) {
+            body { justify-content: flex-start; padding: 14px; }
+            .cli-shell { grid-template-columns: 1fr; max-width: 520px; min-height: 0; }
+            .cli-marca { order: 2; border-right: 0; border-top: 1px solid #eef2f6; padding: 22px; gap: 14px; }
+            .cli-logo { height: 40px; }
+            .cli-pasos-lite { display: none; }
+            .cli-panel { padding: 24px 20px 18px; }
+        }
+        @media (max-width: 520px) {
+            .cli-buscar { flex-direction: column; }
+            .cli-btn { justify-content: center; }
+        }
+            /* Pantallas bajas: más compacto para que todo quepa sin scroll */
+        @media (min-width: 600px) and (max-height: 720px) {
+            body { padding-top: 10px !important; padding-bottom: 10px !important; }
+            .cli-panel { padding: 24px 40px 16px; }
+            .cli-cabeza .cli-logo { height: 44px; margin-bottom: 12px; }
+            .cli-guia { margin-top: 18px; }
+            .cli-panel > .cli-faq { margin-top: 16px; }
+            .cli-panel > .cli-faq summary { padding: 5px 0; }
+            .cli-acceso { margin-top: 16px; padding-top: 10px; }
+            .cli-firma { margin-top: 8px !important; }
+        }</style>
+</head>
+<body>
+
+    <main class="cli-shell">
+        <section class="cli-panel">
+            <div class="cli-cabeza">
+                <img class="cli-logo" src="logo-repairflow.png" alt="RepairFlow">
+                <h1>Consulta tu equipo</h1>
+                <p class="cli-sub">Escribe el folio que aparece arriba en tu ticket.</p>
+            </div>
+            <div class="cli-buscar">
+                <label class="cli-input">
+                    <i class="fa-solid fa-hashtag"></i>
+                    <input type="text" id="folioInput" inputmode="numeric" autocomplete="off" placeholder="Folio, ej. 202938" aria-label="Folio de servicio">
+                </label>
+                <button type="button" class="cli-btn" id="btnBuscar"><i class="fa-solid fa-magnifying-glass"></i> Consultar</button>
+            </div>
+            <div class="cli-msg" id="cliMensaje" role="alert"></div>
+
+            <ol class="cli-guia">
+                <li><span><i class="fa-solid fa-receipt"></i></span><b>Ubica tu folio</b><small>Arriba en tu ticket</small></li>
+                <li><span><i class="fa-solid fa-magnifying-glass"></i></span><b>Consulta</b><small>Escríbelo y busca</small></li>
+                <li><span><i class="fa-solid fa-list-check"></i></span><b>Revisa el avance</b><small>De la recepción a la entrega</small></li>
+            </ol>
+
+            <div class="cli-faq">
+                <p class="cli-tit-sec">Preguntas frecuentes</p>
+                <details>
+                    <summary>¿Cada cuándo se actualiza el estado?</summary>
+                    <p>En cuanto el técnico registra un avance en el taller.</p>
+                </details>
+                <details>
+                    <summary>¿Puedo recoger mi equipo si dice “Listo para entrega”?</summary>
+                    <p>Sí. Acude al taller en horario de atención con tu ticket o folio.</p>
+                </details>
+                <details>
+                    <summary>¿Qué hago si perdí mi ticket?</summary>
+                    <p>Escríbenos con tu nombre y los datos del equipo; con tu identificación te ayudamos a recuperarlo.</p>
+                </details>
+                <details>
+                    <summary>¿La reparación tiene garantía?</summary>
+                    <p>Sí. Todos los servicios incluyen garantía presentando tu ticket o folio.</p>
+                </details>
+            </div>
+
+            <div class="cli-zona">
+                <div class="cli-resultado" id="statusResult" aria-live="polite">
+                    <div class="cli-res-cab">
+                        <div>
+                            <small>Folio de servicio</small>
+                            <span class="cli-folio" id="resFolio">-</span>
+                        </div>
+                        <span class="cli-estado" id="resEstado">-</span>
+                    </div>
+                    <div class="cli-datos">
+                        <div><span>Equipo</span><strong id="resEquipo">-</strong></div>
+                        <div><span>Técnico asignado</span><strong id="resTecnico">-</strong></div>
+                    </div>
+                    <p class="cli-tit-sec"><i class="fa-solid fa-list-check"></i> Avance de tu reparación</p>
+                    <ol class="cli-pasos" id="timelineTableBody"></ol>
+                    <div class="cli-pie-res">
+                        <button type="button" class="cli-limpiar" id="btnLimpiar"><i class="fa-solid fa-rotate-left"></i> Consultar otro folio</button>
+                        <span class="cli-actualizado" id="cliActualizado" hidden></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cli-acceso">
+                <span class="cli-contacto"><a href="https://mail.google.com/mail/?view=cm&fs=1&to=Verenice6975@gmail.com&su=Consulta%20de%20Orden%20-%20RepairFlow" target="_blank" rel="noopener noreferrer">Verenice6975@gmail.com</a> · Lunes a viernes, 7:00 a 17:00</span>
+                <a href="index.html">Acceso de personal</a>
+            </div>
+        </section>
+    </main>
+
+    <p class="cli-firma">Desarrollado por <strong>Digital Processes S.A. de C.V.</strong> | RepairFlow v1.0</p>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="cliente.js?v=20261211004000"></script>
+</body>
+</html>
